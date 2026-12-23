@@ -1,0 +1,83 @@
+{
+  "raw_rows": 340249,
+  "raw_unique_order_ids": 336547,
+  "raw_status_counts": {
+    "DELIVERED": 321328,
+    "REFUNDED": 10128,
+    "CANCELLED": 8793
+  },
+  "raw_city_counts": {
+    "Bengaluru": 80300,
+    "Mumbai": 72839,
+    "Gurugram": 42640,
+    "Hyderabad": 42111,
+    "Bombay": 15687,
+    "mumbai": 15577,
+    "bengaluru ": 11624,
+    "Bangalore": 11578,
+    "BLR": 11501,
+    "Gurgaon": 9228,
+    "gurugram": 9088,
+    "hyderabad ": 9041,
+    "Hyd": 9035
+  },
+  "non_canonical_city_rows": 102359,
+  "raw_source_counts": {
+    "app": 238025,
+    "legacy_pos": 102224
+  },
+  "raw_utc_rows_z": 102224,
+  "raw_utc_rows_source_system": 102224,
+  "exact_duplicate_rows": 1133,
+  "order_id_duplicate_rows_removed": 3702,
+  "duplicate_diff_breakdown": {
+    "city+created_at+source_system": 127,
+    "created_at+promo_code+source_system": 606,
+    "city+created_at+promo_code+source_system": 602,
+    "created_at+source_system": 124,
+    "promo_code": 880,
+    "city+promo_code": 799,
+    "city": 166,
+    "delivered_minutes+promo_code": 76,
+    "exact_match": 173,
+    "city+delivered_minutes": 8,
+    "city+delivered_minutes+promo_code": 49,
+    "city+created_at+delivered_minutes+promo_code+source_system": 39,
+    "created_at+delivered_minutes+promo_code+source_system": 41,
+    "delivered_minutes": 4,
+    "created_at+delivered_minutes+source_system": 4,
+    "city+created_at+delivered_minutes+source_system": 4
+  },
+  "duplicate_removed_breakdown": {
+    "test=False|CANCELLED": 101,
+    "test=False|DELIVERED": 3461,
+    "test=False|REFUNDED": 123,
+    "test=True|CANCELLED": 1,
+    "test=True|DELIVERED": 16
+  },
+  "duplicate_field_diffs_after_norm": 0,
+  "after_dedup_rows": 336547,
+  "raw_test_rows": 917,
+  "test_rows_removed_after_dedup": 900,
+  "after_test_removal_rows": 335647,
+  "cancelled_rows_removed": 8661,
+  "refund_rows_linked": 10005,
+  "refund_lag_hours_min": 6.0,
+  "refund_lag_hours_max": 6.0,
+  "refund_night_day_flip_count": 4303,
+  "refund_launch_boundary_flip_count": 33,
+  "clean_delivered_orders": 316981,
+  "clean_post_launch_orders": 173726,
+  "clean_post_launch_night_orders": 29343,
+  "clean_post_launch_day_orders": 144383,
+  "utc_flip_stats": {
+    "utc_delivered_cleaned": 94603,
+    "night_to_day_flips": 6715,
+    "day_to_night_flips": 8769,
+    "total_night_day_flips": 15484,
+    "pre_to_post_launch_flips": 171
+  },
+  "store_nights_total": 896,
+  "store_nights_zero_orders": 0,
+  "store_nights_total_cost_inr": 2060800.0
+}

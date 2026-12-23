@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.streamlit/secrets.toml
+
+# Large local raw/db files (regenerated cleanly by src/clean_data.py)
+data/orders.csv
+data/processed/zippto.duckdb
