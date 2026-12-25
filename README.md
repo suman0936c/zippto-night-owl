@@ -16,6 +16,7 @@
 | **Interactive Dashboard + "Ask the Data" Chat** | [`app.py`](app.py) (`streamlit run app.py`) |
 | **Reproducible Data Cleaning & DuckDB Pipeline** | [`src/clean_data.py`](src/clean_data.py) |
 | **Econometrics, Forecast & Chart Generator** | [`src/run_analysis.py`](src/run_analysis.py) |
+| **Extra Validation Stress-Tests (Trial/Repeat, City/Promo, DiD Pre-Trends, Forecast Backtest)** | [`src/advanced_validation.py`](src/advanced_validation.py) |
 | **Report PDF Generator** | [`src/build_reports.py`](src/build_reports.py) |
 
 ---
@@ -81,6 +82,7 @@ pip install -r requirements.txt
 # 3. Run pipeline (cleaning -> DuckDB/Parquet -> analysis/charts -> PDFs)
 python src/clean_data.py
 python src/run_analysis.py
+python src/advanced_validation.py
 python src/build_reports.py
 
 # 4. Launch interactive dashboard (+ "Ask the Data" SQL chat)

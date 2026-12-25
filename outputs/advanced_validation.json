@@ -1,0 +1,492 @@
+{
+  "cuped_night_orders": {
+    "outcome": "night_orders",
+    "covariate": "pre_orders",
+    "theta": 0.004178575066869819,
+    "corr_yx": 0.008213766206434268,
+    "raw_diff": 0.0965766746539306,
+    "raw_se": 0.01511037753112376,
+    "raw_p": 1.6609750493178342e-10,
+    "cuped_diff": 0.0966040396104394,
+    "cuped_se": 0.01510986403410213,
+    "cuped_p": 1.6391025435462868e-10,
+    "cuped_ci95": [
+      0.06698870610359922,
+      0.12621937311727957
+    ],
+    "variance_reduction_pct": 0.006796498571537413
+  },
+  "cuped_day_orders": {
+    "outcome": "day_orders",
+    "covariate": "pre_orders",
+    "theta": 0.636649699448762,
+    "corr_yx": 0.6329593499817855,
+    "raw_diff": 0.03262988520956345,
+    "raw_se": 0.029901438476350146,
+    "raw_p": 0.2751700305902763,
+    "cuped_diff": 0.0367992230958043,
+    "cuped_se": 0.023149858864556137,
+    "cuped_p": 0.11193050380539021,
+    "cuped_ci95": [
+      -0.008574500278725729,
+      0.08217294647033432
+    ],
+    "variance_reduction_pct": 40.06058055401178
+  },
+  "ancova": {
+    "unadjusted_treat_coef": 0.09657667465393491,
+    "unadjusted_se": 0.01511073713916212,
+    "unadjusted_p": 1.6452258911385901e-10,
+    "adjusted_treat_coef": 0.09683406443629256,
+    "adjusted_se": 0.015117687320354378,
+    "adjusted_ci95": [
+      0.06720394175886013,
+      0.12646418711372498
+    ],
+    "adjusted_p": 1.5002573201829888e-10,
+    "signup_days_coef": -0.00010813407973183027,
+    "signup_days_p": 0.09973010993214433,
+    "cm_adjusted_treat_coef": -12.478218866237778,
+    "cm_adjusted_p": 4.427753826481142e-48,
+    "r2_adjusted": 0.0011477458909089355
+  },
+  "trial_vs_repeat": {
+    "overall": {
+      "trial_diff_per_user_8w": 0.0035309975322002337,
+      "repeat_diff_per_user_8w": 0.09304567712173033,
+      "trial_share_of_lift_pct": 3.6561597765227316,
+      "repeat_share_of_lift_pct": 96.34384022347726
+    },
+    "weekly": [
+      {
+        "week": "W09",
+        "week_num": 9,
+        "trial_ctrl": 1382,
+        "trial_trt": 1809,
+        "trial_diff_per_user": 0.01962464960348026,
+        "repeat_ctrl": 277,
+        "repeat_trt": 478,
+        "repeat_diff_per_user": 0.009403855588728059,
+        "total_diff_per_user": 0.029028505192208315,
+        "repeat_share_of_lift_pct": 32.39524572988413
+      },
+      {
+        "week": "W10",
+        "week_num": 10,
+        "trial_ctrl": 979,
+        "trial_trt": 1063,
+        "trial_diff_per_user": 0.003546299452743637,
+        "repeat_ctrl": 670,
+        "repeat_trt": 1054,
+        "repeat_diff_per_user": 0.017902993062007634,
+        "total_diff_per_user": 0.021449292514751278,
+        "repeat_share_of_lift_pct": 83.46659009706379
+      },
+      {
+        "week": "W11",
+        "week_num": 11,
+        "trial_ctrl": 735,
+        "trial_trt": 658,
+        "trial_diff_per_user": -0.0039763088173920234,
+        "repeat_ctrl": 1044,
+        "repeat_trt": 1354,
+        "repeat_diff_per_user": 0.014229325756110113,
+        "total_diff_per_user": 0.010253016938718093,
+        "repeat_share_of_lift_pct": 138.78184188281628
+      },
+      {
+        "week": "W12",
+        "week_num": 12,
+        "trial_ctrl": 474,
+        "trial_trt": 396,
+        "trial_diff_per_user": -0.003907704148731619,
+        "repeat_ctrl": 1178,
+        "repeat_trt": 1512,
+        "repeat_diff_per_user": 0.015307317486342724,
+        "total_diff_per_user": 0.011399613337611095,
+        "repeat_share_of_lift_pct": 134.27926924362268
+      },
+      {
+        "week": "W13",
+        "week_num": 13,
+        "trial_ctrl": 362,
+        "trial_trt": 240,
+        "trial_diff_per_user": -0.005943431022021621,
+        "repeat_ctrl": 1313,
+        "repeat_trt": 1623,
+        "repeat_diff_per_user": 0.014109767596843528,
+        "total_diff_per_user": 0.008166336574821922,
+        "repeat_share_of_lift_pct": 172.7796481025056
+      },
+      {
+        "week": "W14",
+        "week_num": 14,
+        "trial_ctrl": 233,
+        "trial_trt": 173,
+        "trial_diff_per_user": -0.002947429267824689,
+        "repeat_ctrl": 1470,
+        "repeat_trt": 1761,
+        "repeat_diff_per_user": 0.013139429004707853,
+        "total_diff_per_user": 0.010191999736883159,
+        "repeat_share_of_lift_pct": 128.91904772287657
+      },
+      {
+        "week": "W15",
+        "week_num": 15,
+        "trial_ctrl": 160,
+        "trial_trt": 129,
+        "trial_diff_per_user": -0.0015404462459087205,
+        "repeat_ctrl": 1551,
+        "repeat_trt": 1727,
+        "repeat_diff_per_user": 0.00765267459475466,
+        "total_diff_per_user": 0.006112228348845936,
+        "repeat_share_of_lift_pct": 125.2026946309946
+      },
+      {
+        "week": "W16",
+        "week_num": 16,
+        "trial_ctrl": 101,
+        "trial_trt": 74,
+        "trial_diff_per_user": -0.00132463202214499,
+        "repeat_ctrl": 1660,
+        "repeat_trt": 1703,
+        "repeat_diff_per_user": 0.0013003140322357526,
+        "total_diff_per_user": -2.4317989909247717e-05,
+        "repeat_share_of_lift_pct": -5347.127937335254
+      }
+    ]
+  },
+  "city_heterogeneity": {
+    "joint_wald_stat": 3.4982552536904445,
+    "joint_wald_p": 0.320988479062401,
+    "by_city": [
+      {
+        "city": "Bengaluru",
+        "ctrl_rate": 0.6645596291613991,
+        "trt_rate": 0.7359062715368712,
+        "diff": 0.07134664237547206,
+        "lift_pct": 10.735927860304063,
+        "p_value": 0.0056750069760605065
+      },
+      {
+        "city": "Mumbai",
+        "ctrl_rate": 0.6503038055644388,
+        "trt_rate": 0.7681227493345859,
+        "diff": 0.11781894377014712,
+        "lift_pct": 18.117523342476026,
+        "p_value": 2.0505058669062275e-05
+      },
+      {
+        "city": "Gurugram",
+        "ctrl_rate": 0.6279620853080569,
+        "trt_rate": 0.7653526414588362,
+        "diff": 0.13739055615077933,
+        "lift_pct": 21.878797998350528,
+        "p_value": 0.00014618003468830246
+      },
+      {
+        "city": "Hyderabad",
+        "ctrl_rate": 0.644867327794157,
+        "trt_rate": 0.7123691977461766,
+        "diff": 0.06750186995201957,
+        "lift_pct": 10.467559301370954,
+        "p_value": 0.05576614786711855
+      }
+    ]
+  },
+  "promo_night15_check": {
+    "night15_rate_ctrl_pct": 18.25005519169917,
+    "night15_rate_trt_pct": 18.00812492065507,
+    "night15_usage_chi2": 0.27174095706541984,
+    "night15_usage_p": 0.6021663074207406,
+    "aov_interaction_coef": -9.092146326486866,
+    "aov_interaction_p": 0.18325543471527073
+  },
+  "parallel_trends_did": {
+    "pre_trend_interaction_coef": 0.0002352864774560331,
+    "pre_trend_interaction_se": 0.0012088819665095495,
+    "pre_trend_interaction_p": 0.8456814625594501,
+    "parallel_trends_pass": true,
+    "weekly": [
+      {
+        "week": "W01",
+        "week_num": 1,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.4248910147735529,
+        "night_buyer_mean": 0.4344335414808207,
+        "diff": 0.009542526707267796,
+        "ci_low": -0.00735495565783538,
+        "ci_high": 0.02644000907237097
+      },
+      {
+        "week": "W02",
+        "week_num": 2,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.422226931460402,
+        "night_buyer_mean": 0.4342105263157895,
+        "diff": 0.01198359485538747,
+        "ci_low": -0.004867555076582802,
+        "ci_high": 0.02883474478735774
+      },
+      {
+        "week": "W03",
+        "week_num": 3,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.4249515621215791,
+        "night_buyer_mean": 0.4295272078501338,
+        "diff": 0.004575645728554734,
+        "ci_low": -0.012273397170031744,
+        "ci_high": 0.02142468862714121
+      },
+      {
+        "week": "W04",
+        "week_num": 4,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.42876604504722693,
+        "night_buyer_mean": 0.42707404103479035,
+        "diff": -0.0016920040124365765,
+        "ci_low": -0.01838895585332338,
+        "ci_high": 0.015004947828450226
+      },
+      {
+        "week": "W05",
+        "week_num": 5,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.42743400339065146,
+        "night_buyer_mean": 0.4280776092774309,
+        "diff": 0.0006436058867794192,
+        "ci_low": -0.0161437453370675,
+        "ci_high": 0.01743095711062634
+      },
+      {
+        "week": "W06",
+        "week_num": 6,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.42262048922257206,
+        "night_buyer_mean": 0.4296387154326494,
+        "diff": 0.007018226210077361,
+        "ci_low": -0.009936340601516425,
+        "ci_high": 0.023972793021671147
+      },
+      {
+        "week": "W07",
+        "week_num": 7,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.41898764834100266,
+        "night_buyer_mean": 0.4301962533452275,
+        "diff": 0.011208605004224825,
+        "ci_low": -0.005371003126865368,
+        "ci_high": 0.02778821313531502
+      },
+      {
+        "week": "W08",
+        "week_num": 8,
+        "period": "Pre-Launch",
+        "day_only_mean": 0.4292504238314362,
+        "night_buyer_mean": 0.4407894736842105,
+        "diff": 0.011539049852774319,
+        "ci_low": -0.005633160681793505,
+        "ci_high": 0.028711260387342143
+      },
+      {
+        "week": "W09",
+        "week_num": 9,
+        "period": "Post-Launch",
+        "day_only_mean": 0.42903850811334465,
+        "night_buyer_mean": 0.427743086529884,
+        "diff": -0.001295421583460632,
+        "ci_low": -0.018219714504885392,
+        "ci_high": 0.015628871337964128
+      },
+      {
+        "week": "W10",
+        "week_num": 10,
+        "period": "Post-Launch",
+        "day_only_mean": 0.4325805279728748,
+        "night_buyer_mean": 0.429750223015165,
+        "diff": -0.0028303049577097505,
+        "ci_low": -0.019501382068419233,
+        "ci_high": 0.013840772152999732
+      },
+      {
+        "week": "W11",
+        "week_num": 11,
+        "period": "Post-Launch",
+        "day_only_mean": 0.43394284330346333,
+        "night_buyer_mean": 0.4285236396074933,
+        "diff": -0.005419203695970043,
+        "ci_low": -0.02231648087894856,
+        "ci_high": 0.011478073487008474
+      },
+      {
+        "week": "W12",
+        "week_num": 12,
+        "period": "Post-Launch",
+        "day_only_mean": 0.43094574957616855,
+        "night_buyer_mean": 0.4306422836752899,
+        "diff": -0.0003034659008786522,
+        "ci_low": -0.017492787393909897,
+        "ci_high": 0.016885855592152593
+      },
+      {
+        "week": "W13",
+        "week_num": 13,
+        "period": "Post-Launch",
+        "day_only_mean": 0.42622305643012837,
+        "night_buyer_mean": 0.4242863514719001,
+        "diff": -0.0019367049582282858,
+        "ci_low": -0.01871848722889511,
+        "ci_high": 0.014845077312438539
+      },
+      {
+        "week": "W14",
+        "week_num": 14,
+        "period": "Post-Launch",
+        "day_only_mean": 0.4308549285541293,
+        "night_buyer_mean": 0.43766726137377343,
+        "diff": 0.006812332819644107,
+        "ci_low": -0.00994016081295333,
+        "ci_high": 0.023564826452241543
+      },
+      {
+        "week": "W15",
+        "week_num": 15,
+        "period": "Post-Launch",
+        "day_only_mean": 0.4263138774521676,
+        "night_buyer_mean": 0.43476806422836756,
+        "diff": 0.008454186776199968,
+        "ci_low": -0.008662719326535246,
+        "ci_high": 0.02557109287893518
+      },
+      {
+        "week": "W16",
+        "week_num": 16,
+        "period": "Post-Launch",
+        "day_only_mean": 0.4274037297166384,
+        "night_buyer_mean": 0.425735950044603,
+        "diff": -0.0016677796720354077,
+        "ci_low": -0.018477811682020014,
+        "ci_high": 0.015142252337949198
+      }
+    ]
+  },
+  "forecast_backtest": {
+    "train_days": 42,
+    "test_days": 14,
+    "ets_damped_hw": {
+      "mae": 15.4923567893328,
+      "rmse": 20.26980791128116,
+      "mape_pct": 3.116245048602681
+    },
+    "seasonal_naive_7d": {
+      "mae": 19.357142857142858,
+      "rmse": 27.33260742357795,
+      "mape_pct": 3.9121208305246236
+    },
+    "moving_avg_7d": {
+      "mae": 17.540816326530603,
+      "rmse": 24.70912415134398,
+      "mape_pct": 3.574980392678339
+    },
+    "daily_compare": [
+      {
+        "date": "2026-11-09",
+        "actual": 509,
+        "ets": 496.1,
+        "seasonal_naive": 521.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-10",
+        "actual": 522,
+        "ets": 510.4,
+        "seasonal_naive": 525.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-11",
+        "actual": 504,
+        "ets": 520.8,
+        "seasonal_naive": 502.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-12",
+        "actual": 510,
+        "ets": 500.0,
+        "seasonal_naive": 522.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-13",
+        "actual": 505,
+        "ets": 513.1,
+        "seasonal_naive": 524.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-14",
+        "actual": 524,
+        "ets": 505.8,
+        "seasonal_naive": 529.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-15",
+        "actual": 493,
+        "ets": 519.4,
+        "seasonal_naive": 514.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-16",
+        "actual": 499,
+        "ets": 494.8,
+        "seasonal_naive": 521.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-17",
+        "actual": 516,
+        "ets": 509.2,
+        "seasonal_naive": 525.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-18",
+        "actual": 551,
+        "ets": 519.7,
+        "seasonal_naive": 502.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-19",
+        "actual": 447,
+        "ets": 499.0,
+        "seasonal_naive": 522.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-20",
+        "actual": 516,
+        "ets": 512.2,
+        "seasonal_naive": 524.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-21",
+        "actual": 505,
+        "ets": 504.9,
+        "seasonal_naive": 529.0,
+        "ma7": 519.6
+      },
+      {
+        "date": "2026-11-22",
+        "actual": 504,
+        "ets": 518.6,
+        "seasonal_naive": 514.0,
+        "ma7": 519.6
+      }
+    ]
+  }
+}

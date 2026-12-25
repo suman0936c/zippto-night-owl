@@ -51,7 +51,9 @@ def load_data():
     exp = pd.read_parquet(PROC_DIR / "experiment_assignment.parquet")
     with open(OUT_DIR / "analysis_results.json", "r", encoding="utf-8") as f:
         results = json.load(f)
-    return orders, store_nights, exp, results
+    adv_path = OUT_DIR / "advanced_validation.json"
+    adv = json.loads(adv_path.read_text(encoding="utf-8")) if adv_path.exists() else None
+    return orders, store_nights, exp, results, adv
 
 
 @st.cache_resource(show_spinner=False)
@@ -63,7 +65,7 @@ def get_duckdb():
     return con
 
 
-orders, store_nights, exp, results = load_data()
+orders, store_nights, exp, results, adv = load_data()
 con = get_duckdb()
 
 # ============================================================================
@@ -197,7 +199,7 @@ with tab1:
             labels={"week_label": "Week", "orders": "Orders", "day_part": "Segment"},
         )
         fig_wk.update_layout(height=360, legend_title_text="")
-        st.plotly_chart(fig_wk, use_container_width=True)
+        st.plotly_chart(fig_wk, width="stretch")
 
     with c2:
         city_agg = df.groupby("city", as_index=False).agg(
@@ -230,7 +232,7 @@ with tab1:
             labels={"cm_per_order": "₹ per Order", "city": ""},
         )
         fig_city.update_layout(height=360, coloraxis_showscale=False)
-        st.plotly_chart(fig_city, use_container_width=True)
+        st.plotly_chart(fig_city, width="stretch")
 
     st.subheader("Interactive Drill-Down: City → Store → Hour → Order Sample")
     dd_c1, dd_c2, dd_c3 = st.columns(3)
@@ -254,7 +256,7 @@ with tab1:
     )
     gmv_by_s = df_dd.groupby("store_id")["gmv"].sum().to_dict()
     store_tbl["refund_pct"] = store_tbl.apply(lambda r: r["refund_pct"] / gmv_by_s[r["store_id"]], axis=1)
-    st.dataframe(store_tbl.sort_values("orders", ascending=False), use_container_width=True, hide_index=True)
+    st.dataframe(store_tbl.sort_values("orders", ascending=False), width="stretch", hide_index=True)
 
     with st.expander(f"Inspect Sample Order Rows (showing up to 200 of {len(df_dd):,} matching orders)"):
         sample_cols = [
@@ -262,7 +264,7 @@ with tab1:
             "experiment_group", "gmv", "discount", "delivery_fee", "refund_gmv",
             "rider_cost_per_order", "cm_before_store", "promised_minutes", "delivered_minutes", "on_time",
         ]
-        st.dataframe(df_dd[sample_cols].head(200), use_container_width=True, hide_index=True)
+        st.dataframe(df_dd[sample_cols].head(200), width="stretch", hide_index=True)
 
 # ----------------------------------------------------------------------------
 # TAB 2: UNIT ECONOMICS
@@ -303,7 +305,7 @@ with tab2:
             )
         )
         fig_wf.update_layout(title=title, height=390, yaxis_title="₹ per Order")
-        col.plotly_chart(fig_wf, use_container_width=True)
+        col.plotly_chart(fig_wf, width="stretch")
 
     c_hb, c_nh = st.columns(2)
     with c_hb:
@@ -315,7 +317,7 @@ with tab2:
             labels={"hour_band": "", "cm_net_per_order": "₹ per Order"},
         )
         fig_hb.update_layout(height=340, coloraxis_showscale=False)
-        st.plotly_chart(fig_hb, use_container_width=True)
+        st.plotly_chart(fig_hb, width="stretch")
 
     with c_nh:
         nh_df = pd.DataFrame(ue["by_night_hour"])
@@ -329,7 +331,26 @@ with tab2:
             yaxis2=dict(title="₹/Order (prorated)", overlaying="y", side="right"),
             legend=dict(orientation="h", y=-0.22),
         )
-        st.plotly_chart(fig_nh, use_container_width=True)
+        st.plotly_chart(fig_nh, width="stretch")
+
+    st.subheader("Night Store-Level Profitability (All 16 Night-Enabled Stores)")
+    st_df = pd.DataFrame(ue["by_store_night"])
+    fig_st = px.scatter(
+        st_df,
+        x="orders_per_night",
+        y="cm_net_per_order",
+        color="city",
+        size="orders",
+        hover_name="store_id",
+        text="store_id",
+        title="Orders / Store-Night vs Net CM / Order (Only SBEN01 Breaks Even Today)",
+        labels={"orders_per_night": "Orders per Store-Night", "cm_net_per_order": "Net CM / Order (₹)", "city": "City"},
+        color_discrete_map={"Bengaluru": "#0D9488", "Mumbai": "#2563EB", "Gurugram": "#D97706", "Hyderabad": "#E11D48"},
+    )
+    fig_st.add_hline(y=0, line_dash="dash", line_color="#1B2A4A", annotation_text="Breakeven (₹0/ord)")
+    fig_st.update_traces(textposition="top center", textfont_size=9)
+    fig_st.update_layout(height=390)
+    st.plotly_chart(fig_st, width="stretch")
 
     st.subheader("Night City Economics & Refund Sensitivity")
     cn_df = pd.DataFrame(ue["by_city_night"])[[
@@ -346,7 +367,7 @@ with tab2:
         "control_cm_var_per_order": "Var CM @ ₹25 Fee",
         "control_breakeven_orders_per_sn": "Breakeven Ord/SN (@ ₹25)",
     })
-    st.dataframe(cn_df, use_container_width=True, hide_index=True)
+    st.dataframe(cn_df, width="stretch", hide_index=True)
 
 # ----------------------------------------------------------------------------
 # TAB 3: EXPERIMENT & NOVELTY
@@ -366,7 +387,7 @@ with tab3:
         fig_nr.add_scatter(x=nov_df["week"], y=nov_df["rate_trt"], name="Free Delivery (₹0)", mode="lines+markers", line=dict(color="#E11D48", width=3))
         fig_nr.add_scatter(x=nov_df["week"], y=nov_df["rate_ctrl"], name="Control (₹25)", mode="lines+markers", line=dict(color="#1B2A4A", width=3))
         fig_nr.update_layout(title="Night Orders per Assigned User by Week", height=360, yaxis_title="Orders / User")
-        st.plotly_chart(fig_nr, use_container_width=True)
+        st.plotly_chart(fig_nr, width="stretch")
 
     with nc2:
         fig_nl = go.Figure()
@@ -378,7 +399,7 @@ with tab3:
         fig_nl.add_hline(y=0, line_dash="dash", line_color="#1B2A4A")
         fig_nl.add_hline(y=14.85, line_dash="dot", line_color="#D97706", annotation_text="8w avg (+14.9%)")
         fig_nl.update_layout(title="Relative Lift Collapses from +36.6% to 0.0%", height=360, yaxis_title="Lift vs Control (%)")
-        st.plotly_chart(fig_nl, use_container_width=True)
+        st.plotly_chart(fig_nl, width="stretch")
 
     st.subheader("Interactive Scenario Simulator (8-Week Night P&L)")
     sc1, sc2, sc3 = st.columns(3)
@@ -418,11 +439,25 @@ with tab3:
         f"₹{tot_net_cm/1e5:+.2f}L  (₹{tot_net_cm/max(1,tot_ord_sim):+.2f}/order)",
         delta=f"₹{(tot_net_cm - (-631513))/1e5:+.2f}L vs Status Quo (-₹6.32L)",
     )
-    st.dataframe(sim_df, use_container_width=True, hide_index=True)
+    st.dataframe(sim_df, width="stretch", hide_index=True)
 
     st.subheader("Full ITT & Order-Level Experiment Table")
     itt_df = pd.DataFrame(ex["itt_metrics"] + [ex["conditional_frequency"]] + ex["order_level_metrics"])
-    st.dataframe(itt_df, use_container_width=True, hide_index=True)
+    st.dataframe(itt_df, width="stretch", hide_index=True)
+
+    if adv:
+        with st.expander("🔍 Validation Stress-Tests (Trial vs Repeat, City & Promo Checks, Signup-Date Control)", expanded=True):
+            tvr = adv["trial_vs_repeat"]
+            v1, v2, v3, v4 = st.columns(4)
+            v1.metric("Repeat Share of Lift", f"{tvr['overall']['repeat_share_of_lift_pct']:.1f}%", delta=f"Trial only {tvr['overall']['trial_share_of_lift_pct']:.1f}%", delta_color="inverse")
+            v2.metric("Regression-Adj. Lift", f"{adv['ancova']['adjusted_treat_coef']:+.4f}", delta=f"vs {adv['ancova']['unadjusted_treat_coef']:+.4f} raw (no bias)")
+            v3.metric("City Heterogeneity p", f"{adv['city_heterogeneity']['joint_wald_p']:.3f}", delta="Uniform across cities")
+            v4.metric("NIGHT15 Usage p", f"{adv['promo_night15_check']['night15_usage_p']:.3f}", delta="No promo confounding")
+            st.image(str(OUT_DIR / "charts" / "09_trial_vs_repeat_novelty.png"), width="stretch")
+            st.caption(
+                f"Checking the +2.95-day signup imbalance (p=0.0088): controlling for city, pre-launch orders, and signup date leaves the treatment effect unchanged "
+                f"(+0.0968 vs +0.0966, signup_days p={adv['ancova']['signup_days_p']:.3f})."
+            )
 
 # ----------------------------------------------------------------------------
 # TAB 4: DATA QUALITY & 12 QUESTIONS
@@ -437,12 +472,12 @@ with tab4:
         ("After removing CANCELLED", dq["after_test_removal_rows"] - dq["cancelled_rows_removed"], f"Removed {dq['cancelled_rows_removed']:,} cancelled orders"),
         ("Clean DELIVERED orders (Q1)", dq["clean_delivered_orders"], f"Linked {dq['refund_rows_linked']:,} REFUNDED (-R) rows via base_order_id (exact +6h lag; {dq['refund_night_day_flip_count']:,} flip night/day!)"),
     ], columns=["Step", "Rows", "Issue & Fix"])
-    st.dataframe(funnel_df, use_container_width=True, hide_index=True)
+    st.dataframe(funnel_df, width="stretch", hide_index=True)
 
     st.subheader("M3 · The 12 Business Questions (DuckDB SQL + Verified Answers)")
     for qid, qobj in results["q12_sql_results"].items():
         with st.expander(f"{qid} · Answer Preview"):
-            st.dataframe(pd.DataFrame(qobj["rows"]), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(qobj["rows"]), width="stretch", hide_index=True)
             st.code(qobj["sql"], language="sql")
 
 # ----------------------------------------------------------------------------
@@ -458,7 +493,7 @@ with tab5:
     dr_df = pd.DataFrame(bh["dose_response"])
     fig_dr = px.bar(dr_df, x="night_bucket", y="delta_orders", text_auto=".3f", title="Pre→Post Day Order Change by Night Usage", color="delta_orders", color_continuous_scale=["#E11D48", "#0D9488"], color_continuous_midpoint=0)
     fig_dr.update_layout(height=340, coloraxis_showscale=False, xaxis_title="", yaxis_title="Δ Day Orders / Customer")
-    st.plotly_chart(fig_dr, use_container_width=True)
+    st.plotly_chart(fig_dr, width="stretch")
 
     st.subheader("Bonus 2 · 4-Week Night Demand Forecast (W17–W20)")
     bf = results["bonus_forecast"]
@@ -469,8 +504,24 @@ with tab5:
     fig_fc.add_scatter(x=fc_df["week"], y=fc_df["status_quo_orders"], name="Forecast: Status Quo (ETS)", mode="lines+markers", line=dict(color="#2563EB", dash="dash", width=2.5))
     fig_fc.add_scatter(x=fc_df["week"], y=fc_df["no_subsidy_orders"], name="Forecast: End Free Delivery", mode="lines+markers", line=dict(color="#0D9488", dash="dash", width=2.5))
     fig_fc.update_layout(title=f"4w Total — Status Quo: {bf['total_4w_status_quo_orders']:,.0f} orders | No-Subsidy: {bf['total_4w_no_subsidy_orders']:,.0f} orders", height=360, yaxis_title="Weekly Night Orders")
-    st.plotly_chart(fig_fc, use_container_width=True)
-    st.dataframe(fc_df, use_container_width=True, hide_index=True)
+    st.plotly_chart(fig_fc, width="stretch")
+    st.dataframe(fc_df, width="stretch", hide_index=True)
+
+    if adv:
+        st.subheader("Validation: DiD Parallel Trends & Forecast Holdout Backtest")
+        st.image(str(OUT_DIR / "charts" / "10_did_parallel_trends_and_backtest.png"), width="stretch")
+        bt = adv["forecast_backtest"]
+        bt_df = pd.DataFrame([
+            {"Model (Train W9–W14 → Test W15–W16)": "ETS Damped-Trend (7d seasonal)", **bt["ets_damped_hw"]},
+            {"Model (Train W9–W14 → Test W15–W16)": "7-Day Moving Average", **bt["moving_avg_7d"]},
+            {"Model (Train W9–W14 → Test W15–W16)": "Seasonal Naive (same day last week)", **bt["seasonal_naive_7d"]},
+        ])
+        bt_df.columns = ["Model (Train W9–W14 → Test W15–W16)", "MAE (orders/day)", "RMSE", "MAPE (%)"]
+        st.dataframe(bt_df, width="stretch", hide_index=True)
+        pt = adv["parallel_trends_did"]
+        st.caption(
+            f"DiD pre-trend check (W1–W8): slope difference = {pt['pre_trend_interaction_coef']:+.5f} orders/user/week (p = {pt['pre_trend_interaction_p']:.4f}) — parallel trends hold."
+        )
 
 # ----------------------------------------------------------------------------
 # TAB 6: BONUS — "ASK THE DATA" CHAT (DUCKDB SQL)
@@ -518,39 +569,148 @@ with tab6:
             GROUP BY hour ORDER BY hour;""",
     }
 
-    def nl_to_sql(q: str):
-        ql = q.lower()
-        if any(k in ql for k in ["week", "novelty", "trend", "decay", "lift"]):
-            return PRESETS["How does free delivery lift change by week?"]
-        if any(k in ql for k in ["store", "breakeven", "break-even"]):
-            return PRESETS["Which stores are closest to night breakeven?"]
-        if any(k in ql for k in ["refund", "on-time", "ontime", "sla", "late"]):
-            return PRESETS["Compare night vs day refund rate and on-time %"]
-        if any(k in ql for k in ["hour", "3am", "03", "midnight", "1am", "2am"]):
-            return PRESETS["Show night orders and margin by hour (00-03 IST)"]
-        if any(k in ql for k in ["promo", "discount", "night15", "save15"]):
-            return """SELECT day_part, promo_code, COUNT(*) AS orders, ROUND(AVG(discount), 2) AS avg_disc, ROUND(AVG(gmv), 2) AS aov
-                      FROM orders_clean WHERE since_launch GROUP BY day_part, promo_code ORDER BY day_part, orders DESC;"""
-        if any(k in ql for k in ["day of week", "weekend", "friday", "saturday", "monday"]):
-            return """SELECT day_of_week, COUNT(*) AS night_orders, ROUND(AVG(gmv), 2) AS aov, ROUND(AVG(cm_before_store), 2) AS var_cm
-                      FROM orders_clean WHERE since_launch AND is_night GROUP BY day_of_week, day_num ORDER BY day_num;"""
-        return PRESETS["Which city loses the most per night order?"]
+    def build_sql_from_question(q: str) -> str:
+        """Clean, deterministic compositional NL -> DuckDB SQL builder."""
+        import re
+        ql = q.lower().strip()
+
+        # 1. Detect WHERE filters
+        filters = []
+        if "all week" in ql or "all 16" in ql or "16 week" in ql or "pre-launch" in ql or "prelaunch" in ql:
+            if "pre-launch" in ql or "prelaunch" in ql:
+                filters.append("since_launch = FALSE")
+        else:
+            filters.append("since_launch = TRUE")
+
+        if any(w in ql for w in ["night", "midnight", "late-night", "00-04", "0am", "1am", "2am", "3am"]) and not (
+            "vs day" in ql or "night and day" in ql or "day and night" in ql or "night vs" in ql
+        ):
+            filters.append("is_night = TRUE")
+        elif "day order" in ql or "daytime" in ql or "day only" in ql:
+            filters.append("is_night = FALSE")
+
+        city_hits = []
+        for kw, canon in [("bengaluru", "Bengaluru"), ("bangalore", "Bengaluru"), ("blr", "Bengaluru"),
+                          ("mumbai", "Mumbai"), ("bombay", "Mumbai"), ("gurugram", "Gurugram"),
+                          ("gurgaon", "Gurugram"), ("hyderabad", "Hyderabad"), ("hyd", "Hyderabad")]:
+            if kw in ql and canon not in city_hits:
+                city_hits.append(canon)
+        if city_hits:
+            in_list = ", ".join(f"'{c}'" for c in city_hits)
+            filters.append(f"city IN ({in_list})")
+
+        wk_match = re.findall(r"\b(?:week\s*|w)(\d{1,2})\b", ql)
+        if wk_match:
+            wks = sorted({int(w) for w in wk_match if 1 <= int(w) <= 16})
+            if wks:
+                filters.append(f"week_num IN ({', '.join(map(str, wks))})")
+
+        if "free delivery" in ql or "free_delivery" in ql or "treatment" in ql:
+            filters.append("experiment_group = 'free_delivery'")
+        elif "control" in ql and "vs" not in ql and "compare" not in ql:
+            filters.append("experiment_group = 'control'")
+
+        if "night15" in ql:
+            filters.append("promo_code = 'NIGHT15'")
+        elif "save15" in ql:
+            filters.append("promo_code = 'SAVE15'")
+
+        # 2. Detect GROUP BY dimension(s)
+        group_expr, order_col_default = None, None
+        if "by store" in ql or ("store" in ql and "store-night" not in ql):
+            group_expr = ("city, store_id", "city, store_id")
+        elif "by week" in ql or "weekly" in ql or "trend" in ql or "week by week" in ql:
+            group_expr = ("week_label", "week_num, week_label")
+            order_col_default = "week_num ASC"
+        elif "by hour" in ql or "hourly" in ql or "hour band" in ql or "which hour" in ql:
+            group_expr = ("hour_band", "hour_band") if "band" in ql else ("hour", "hour")
+            order_col_default = "hour ASC" if "band" not in ql else "hour_band ASC"
+        elif "day of week" in ql or "weekday" in ql or "weekend" in ql:
+            group_expr = ("day_of_week", "day_of_week, day_num")
+            order_col_default = "day_num ASC"
+        elif "promo" in ql or "coupon" in ql:
+            group_expr = ("promo_code", "promo_code")
+        elif "experiment" in ql or "group" in ql or "control vs" in ql:
+            group_expr = ("experiment_group", "experiment_group")
+        elif "day vs night" in ql or "night vs day" in ql or "night and day" in ql or "day and night" in ql:
+            group_expr = ("day_part", "day_part")
+        elif "by city" in ql or "per city" in ql or "cities" in ql or "which city" in ql or not city_hits:
+            group_expr = ("city", "city")
+
+        # 3. Detect primary metric
+        if "refund" in ql:
+            metric_sql = "ROUND(100.0 * SUM(refund_gmv) / NULLIF(SUM(gmv), 0), 2) AS refund_rate_gmv_pct"
+            metric_alias = "refund_rate_gmv_pct"
+        elif "on-time" in ql or "ontime" in ql or "on time" in ql or "sla" in ql or "late" in ql:
+            metric_sql = "ROUND(100.0 * AVG(CASE WHEN on_time THEN 1.0 ELSE 0.0 END), 2) AS on_time_pct"
+            metric_alias = "on_time_pct"
+        elif "discount" in ql:
+            metric_sql = "ROUND(AVG(discount), 2) AS avg_discount_inr"
+            metric_alias = "avg_discount_inr"
+        elif "delivery fee" in ql or "fee" in ql:
+            metric_sql = "ROUND(AVG(delivery_fee), 2) AS avg_delivery_fee_inr"
+            metric_alias = "avg_delivery_fee_inr"
+        elif "aov" in ql or "average order value" in ql or "basket" in ql:
+            metric_sql = "ROUND(AVG(gmv), 2) AS aov_gmv_inr"
+            metric_alias = "aov_gmv_inr"
+        elif "repeat" in ql:
+            metric_sql = "ROUND(100.0 * (COUNT(*) - COUNT(DISTINCT customer_id)) / NULLIF(COUNT(*), 0), 2) AS repeat_order_share_pct"
+            metric_alias = "repeat_order_share_pct"
+        elif "net gmv" in ql or "gmv" in ql or "revenue" in ql:
+            metric_sql = "ROUND(SUM(net_gmv), 2) AS net_gmv_inr"
+            metric_alias = "net_gmv_inr"
+        elif "margin" in ql or "cm" in ql or "profit" in ql or "loss" in ql or "loses" in ql:
+            metric_sql = "ROUND(AVG(cm_before_store), 2) AS var_cm_per_order_inr"
+            metric_alias = "var_cm_per_order_inr"
+        elif "order" in ql and not any(w in ql for w in ["gmv", "revenue", "value"]):
+            metric_sql = "ROUND(SUM(net_gmv), 2) AS net_gmv_inr"
+            metric_alias = "orders"
+        else:
+            metric_sql = "ROUND(SUM(net_gmv), 2) AS net_gmv_inr"
+            metric_alias = "net_gmv_inr"
+
+        # 4. Sort & Limit
+        asc = any(w in ql for w in ["lowest", "worst", "most negative", "smallest", "least", "loses"])
+        order_by = order_col_default or f"{metric_alias} {'ASC' if asc else 'DESC'}"
+        top_m = re.search(r"\b(?:top|bottom|first)\s+(\d{1,2})\b", ql)
+        limit_sql = f"\nLIMIT {int(top_m.group(1))}" if top_m else ""
+
+        where_sql = f"WHERE {' AND '.join(filters)}" if filters else ""
+        if group_expr:
+            sel_cols, grp_cols = group_expr
+            return (
+                f"SELECT {sel_cols}, COUNT(*) AS orders,\n"
+                f"       {metric_sql}\n"
+                f"FROM orders_clean\n"
+                f"{where_sql}\n"
+                f"GROUP BY {grp_cols}\n"
+                f"ORDER BY {order_by}{limit_sql};"
+            )
+        return (
+            f"SELECT COUNT(*) AS orders,\n"
+            f"       {metric_sql}\n"
+            f"FROM orders_clean\n"
+            f"{where_sql};"
+        )
 
     preset_pick = st.selectbox("Quick questions", ["-- Type your own below --"] + list(PRESETS.keys()))
-    user_q = st.text_input("Ask a question about the data:", value="" if preset_pick.startswith("--") else preset_pick)
+    user_q = st.text_input(
+        "Ask any question (try: 'average discount for Bengaluru night orders by week', 'refund rate in Mumbai by hour', 'top 5 stores by night orders'):",
+        value="" if preset_pick.startswith("--") else preset_pick,
+    )
 
     if user_q.strip():
-        sql_to_run = PRESETS.get(user_q, nl_to_sql(user_q)).strip()
+        sql_to_run = PRESETS.get(user_q, build_sql_from_question(user_q)).strip()
         st.markdown("**Generated DuckDB SQL:**")
         edited_sql = st.text_area("Edit SQL if you'd like:", value=sql_to_run, height=130)
         if edited_sql.strip().lower().startswith("select"):
             try:
                 res_df = con.execute(edited_sql.strip().rstrip(";")).fetchdf()
-                st.dataframe(res_df, use_container_width=True, hide_index=True)
+                st.dataframe(res_df, width="stretch", hide_index=True)
                 num_cols = res_df.select_dtypes(include=[np.number]).columns.tolist()
                 cat_cols = [c for c in res_df.columns if c not in num_cols]
                 if cat_cols and num_cols and len(res_df) <= 30:
-                    st.plotly_chart(px.bar(res_df, x=cat_cols[0], y=num_cols[-1], text_auto=".2f", color_discrete_sequence=["#0D9488"]), use_container_width=True)
+                    st.plotly_chart(px.bar(res_df, x=cat_cols[0], y=num_cols[-1], text_auto=".2f", color_discrete_sequence=["#0D9488"]), width="stretch")
             except Exception as e:
                 st.error(f"SQL error: {e}")
         else:

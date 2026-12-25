@@ -568,6 +568,48 @@ def build_full_report_pdf(res):
     story.append(Image(str(CHART_DIR / "08_bonus_forecast.png"), width=w, height=w * 0.39))
     story.append(Paragraph(f"Figure 8: Damped-trend additive Holt-Winters ETS (7-day seasonality) forecasts {res['bonus_forecast']['total_4w_status_quo_orders']:,.0f} night orders (status quo) vs {res['bonus_forecast']['total_4w_no_subsidy_orders']:,.0f} orders (₹25 fee steady-state, −3.6%) over W17–W20.", st["caption"]))
 
+    adv_path = OUT_DIR / "advanced_validation.json"
+    if adv_path.exists():
+        adv = json.loads(adv_path.read_text(encoding="utf-8"))
+        story.append(PageBreak())
+        story.append(Paragraph("ROBUSTNESS &amp; VALIDATION STRESS-TESTS", st["kicker"]))
+        story.append(Paragraph("Proving the Core Findings Hold Under Extra Scrutiny", st["h1"]))
+        story.append(Image(str(CHART_DIR / "09_trial_vs_repeat_novelty.png"), width=w, height=w * 0.37))
+        story.append(Paragraph(
+            f"Figure 9: Splitting incremental night orders into first-ever trial vs 2nd+ repeat shows <b>{adv['trial_vs_repeat']['overall']['repeat_share_of_lift_pct']:.1f}%</b> came from repeat orders "
+            f"and only <b>{adv['trial_vs_repeat']['overall']['trial_share_of_lift_pct']:.1f}%</b> from new night buyers — W9–W10 pulled forward trials that turned negative in W11–W15.",
+            st["caption"],
+        ))
+        story.append(Image(str(CHART_DIR / "10_did_parallel_trends_and_backtest.png"), width=w, height=w * 0.37))
+        story.append(Paragraph(
+            f"Figure 10: Pre-launch day-order trends (W1–W8) are flat &amp; parallel (interaction p = {adv['parallel_trends_did']['pre_trend_interaction_p']:.2f}, PASS). "
+            f"Out-of-sample holdout backtest (W15–W16) confirms ETS Damped achieves <b>{adv['forecast_backtest']['ets_damped_hw']['mape_pct']:.2f}% MAPE</b>, beating 7-day moving average ({adv['forecast_backtest']['moving_avg_7d']['mape_pct']:.2f}%) and seasonal naive ({adv['forecast_backtest']['seasonal_naive_7d']['mape_pct']:.2f}%).",
+            st["caption"],
+        ))
+        val_rows = [
+            ["Validation Check", "Result", "Plain-English Takeaway"],
+            ["Signup-date &amp; city regression check",
+             f"Adj. lift: <b>{adv['ancova']['adjusted_treat_coef']:+.4f}</b> vs {adv['ancova']['unadjusted_treat_coef']:+.4f} raw (signup p = {adv['ancova']['signup_days_p']:.3f})",
+             "Tiny 2.95-day signup gap (p = 0.0088) did <b>not</b> bias the experiment."],
+            ["Pre-period habit correlation (day vs night)",
+             f"r = {adv['cuped_night_orders']['corr_yx']:.3f} (night) vs r = {adv['cuped_day_orders']['corr_yx']:.3f} (day)",
+             "Day ordering predicts future day orders (40.1% noise cut), <b>not</b> night orders."],
+            ["City heterogeneity (joint Wald test)",
+             f"F = {adv['city_heterogeneity']['joint_wald_stat']:.2f}, p = {adv['city_heterogeneity']['joint_wald_p']:.3f}",
+             "Free-delivery lift is uniform across all 4 cities — end it everywhere."],
+            ["NIGHT15 promo code confounding",
+             f"{adv['promo_night15_check']['night15_rate_ctrl_pct']:.2f}% ctrl vs {adv['promo_night15_check']['night15_rate_trt_pct']:.2f}% free (p = {adv['promo_night15_check']['night15_usage_p']:.3f})",
+             "Both arms used NIGHT15 equally; AOV interaction p = 0.183."],
+            ["DiD pre-launch parallel trends (W1–W8)",
+             f"Slope diff = {adv['parallel_trends_did']['pre_trend_interaction_coef']:+.5f}, p = {adv['parallel_trends_did']['pre_trend_interaction_p']:.3f}",
+             "PASS — night &amp; day-only buyers moved together before launch."],
+            ["Forecast holdout backtest (W15–W16)",
+             f"ETS <b>{adv['forecast_backtest']['ets_damped_hw']['mape_pct']:.2f}%</b> · MA7 {adv['forecast_backtest']['moving_avg_7d']['mape_pct']:.2f}% · SNaive {adv['forecast_backtest']['seasonal_naive_7d']['mape_pct']:.2f}%",
+             "ETS damped-trend model beats both simple baselines out of sample."],
+        ]
+        story.append(styled_table(val_rows, [4.6 * cm, 6.2 * cm, 7.5 * cm], st, font_size=6.7))
+        story.append(PageBreak())
+
     # M7 AI Judgment
     story.append(Spacer(1, 4))
     story.append(Paragraph("M7 · AI JUDGMENT &amp; VERIFICATION LOG", st["kicker"]))
